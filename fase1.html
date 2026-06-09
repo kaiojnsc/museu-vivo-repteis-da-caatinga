@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="Fase 1 – Juquinha a Cobra | Répteis da Caatinga" />
+  <title>Fase 1 – Cobra | Répteis da Caatinga</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Teko:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0D0500" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* ── Layout da tela ── */
+    #tela-fase1 {
+      display: flex;
+      flex-direction: column;
+      background: #0D0500;
+    }
+
+    /* ── HUD ── */
+    #hud {
+      height: 64px;
+      flex-shrink: 0;
+      background: linear-gradient(to bottom, #160B02, #0D0500);
+      border-bottom: 2px solid #D4A843;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 0 16px 8px 16px;
+      position: relative;
+      z-index: 10;
+      box-sizing: border-box;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+    }
+
+    .hud-bloco {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      background: rgba(26, 12, 2, 0.75);
+      border: 1px solid rgba(212, 168, 67, 0.45);
+      border-radius: 6px;
+      padding: 4px 12px;
+      box-shadow: inset 0 0 6px rgba(212, 168, 67, 0.15), 0 2px 4px rgba(0,0,0,0.5);
+      box-sizing: border-box;
+      height: 38px;
+      min-width: 90px;
+    }
+
+    .hud-label {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 6px;
+      color: rgba(212, 168, 67, 0.65);
+      letter-spacing: 0.08em;
+    }
+
+    .hud-valor {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+    }
+
+    #hud-pontos-wrap {
+      flex: 0 0 auto;
+    }
+    #hud-pontos {
+      color: #FFD700;
+      text-shadow: 0 0 5px rgba(255, 215, 0, 0.3);
+    }
+
+    #hud-timer-wrap {
+      flex: 0 0 auto;
+      align-items: center;
+    }
+    #hud-timer {
+      color: #F5E6C8;
+      text-shadow: 0 0 5px rgba(245, 230, 200, 0.3);
+    }
+
+    #hud-tamanho-wrap {
+      flex: 0 0 auto;
+      align-items: center;
+    }
+    #hud-tamanho {
+      color: #F0E8C0;
+    }
+
+    /* Botões HUD direita */
+    #hud-controles {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+      align-items: center;
+      height: 38px;
+    }
+
+    .hud-btn {
+      width: 32px; height: 32px;
+      background: rgba(212, 168, 67, 0.12);
+      border: 1px solid rgba(212, 168, 67, 0.4);
+      border-radius: 6px;
+      color: var(--creme);
+      font-size: 13px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s, transform 0.1s, border-color 0.2s;
+      flex-shrink: 0;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+    }
+    .hud-btn:hover {
+      background: rgba(212, 168, 67, 0.26);
+      border-color: rgba(212, 168, 67, 0.7);
+      transform: translateY(-1px);
+    }
+    .hud-btn:active {
+      transform: translateY(1px);
+    }
+
+    /* Turbo indicator */
+    #hud-turbo {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 7px;
+      color: #80FF80;
+      opacity: 0;
+      transition: opacity 0.3s;
+      align-self: center;
+      text-shadow: 0 0 8px rgba(128, 255, 128, 0.6);
+      height: 38px;
+      display: flex;
+      align-items: center;
+    }
+    #hud-turbo.ativo {
+      opacity: 1;
+      animation: piscar 0.5s step-end infinite, pulso-glow 1s infinite alternate;
+    }
+
+    @keyframes pulso-glow {
+      from { text-shadow: 0 0 5px #80FF80, 0 0 10px #80FF80; }
+      to { text-shadow: 0 0 12px #80FF80, 0 0 20px #80FF80; }
+    }
+
+    /* ── Canvas ── */
+    #gameCanvas {
+      display: block;
+      flex: 1;
+      image-rendering: pixelated;
+    }
+
+    /* ══ OVERLAY GENÉRICO ══ */
+    .game-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      background: rgba(13,5,0,0.9);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      animation: fadeInOverlay 0.3s ease both;
+    }
+    .game-overlay.ativo { display: flex; }
+    @keyframes fadeInOverlay {
+      from { opacity: 0; } to { opacity: 1; }
+    }
+
+    /* ══ OVERLAY GAME OVER ══ */
+    #overlay-gameover { text-align: center; }
+
+    #go-titulo {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 22px; color: #FF4444;
+      text-shadow: 0 0 20px rgba(255,68,68,0.6), 2px 2px 0 #5A0000;
+      animation: piscar 1s step-end infinite;
+    }
+
+    #go-motivo {
+      font-family: 'Teko', sans-serif;
+      font-size: 22px; color: var(--creme);
+    }
+
+    #go-score-wrap {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 13px; color: var(--ouro);
+      line-height: 2;
+    }
+
+    #go-estrelas {
+      font-size: 22px;
+      color: var(--ouro);
+      letter-spacing: 4px;
+      text-shadow: 0 0 8px rgba(212,168,67,0.5);
+    }
+
+    .go-botoes {
+      display: flex; gap: 12px; margin-top: 6px; flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* ══ OVERLAY PAUSA ══ */
+    #overlay-pausa { text-align: center; }
+
+    #pausa-titulo {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 18px; color: var(--ouro);
+      animation: piscar 1.5s step-end infinite;
+    }
+
+    #pausa-curiosidade {
+      max-width: 480px;
+      background: var(--creme);
+      background-image: repeating-linear-gradient(0deg,transparent,transparent 22px,rgba(42,20,0,.06) 22px,rgba(42,20,0,.06) 23px);
+      border: 3px solid #2A1400;
+      border-radius: 4px;
+      padding: 16px 20px;
+      font-family: 'Teko', sans-serif;
+      font-size: 17px; color: #2A1400;
+      line-height: 1.5;
+      box-shadow: 4px 4px 0 #2A1400;
+      margin: 4px 0;
+    }
+
+    #pausa-curiosidade strong {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 7px; display: block;
+      margin-bottom: 6px; color: #5A3A00;
+    }
+
+    .pausa-botoes {
+      display: flex; gap: 12px; margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Aviso portrait -->
+  <div id="aviso-rotacao" role="alert" aria-live="polite">
+    <div class="icone-rotacao">📱</div>
+    <p style="font-family:'Press Start 2P',monospace;font-size:.65rem;color:var(--ouro);line-height:1.8;text-align:center;">
+      Gire o dispositivo<br>para paisagem
+    </p>
+  </div>
+
+  <!-- ════════════ TELA ════════════ -->
+  <div class="tela" id="tela-fase1">
+
+    <!-- HUD -->
+    <div id="hud">
+      <!-- Pontos -->
+      <div class="hud-bloco" id="hud-pontos-wrap">
+        <span class="hud-label">PONTOS</span>
+        <span class="hud-valor" id="hud-pontos">00000</span>
+      </div>
+
+      <!-- Timer (centro) -->
+      <div id="hud-timer-wrap" class="hud-bloco">
+        <span class="hud-label">TEMPO</span>
+        <span class="hud-valor" id="hud-timer">05:00</span>
+      </div>
+
+      <!-- Turbo -->
+      <div id="hud-turbo">⚡TURBO</div>
+
+      <!-- Tamanho -->
+      <div class="hud-bloco" id="hud-tamanho-wrap">
+        <span class="hud-label">COBRA</span>
+        <span class="hud-valor" id="hud-tamanho">3</span>
+      </div>
+
+      <!-- Controles -->
+      <div id="hud-controles">
+        <button class="hud-btn" id="btn-mudo"  title="Mudo/Som">🔊</button>
+        <button class="hud-btn" id="btn-pausa" title="Pausar (P)">⏸</button>
+      </div>
+    </div>
+
+    <!-- Canvas -->
+    <canvas id="gameCanvas" width="800" height="416" aria-label="Área do jogo da cobra"></canvas>
+
+    <!-- ══ OVERLAY GAME OVER ══ -->
+    <div class="game-overlay" id="overlay-gameover" role="alertdialog" aria-labelledby="go-titulo">
+      <div id="go-titulo">💀 GAME OVER</div>
+      <div id="go-motivo">Bateu na parede!</div>
+      <div id="go-score-wrap">
+        PONTOS: <span id="go-score">0</span><br>
+        <span id="go-estrelas">☆☆☆</span>
+      </div>
+      <div class="go-botoes">
+        <button class="btn-ouro" id="btn-go-retry">↺ TENTAR NOVAMENTE</button>
+        <button class="btn-mapa-navegacao" id="btn-go-mapa">🗺️ MAPA</button>
+      </div>
+    </div>
+
+    <!-- ══ OVERLAY PAUSA ══ -->
+    <div class="game-overlay" id="overlay-pausa" role="dialog" aria-labelledby="pausa-titulo">
+      <div id="pausa-titulo">⏸ PAUSADO</div>
+      <div id="pausa-curiosidade">
+        <strong>💡 VOCÊ SABIA?</strong>
+        Juquinha é albina: não produz melanina, por isso é branca com manchas amarelas.
+        Ela chegou ao Museu Vivo via IBAMA e se tornou a estrela mais querida de Puxinanã!
+      </div>
+      <div class="pausa-botoes">
+        <button class="btn-ouro" id="btn-retomar">▶ RETOMAR</button>
+        <button class="btn-mapa-navegacao" id="btn-sair-pausa">🗺️ MAPA</button>
+      </div>
+    </div>
+
+  </div><!-- /tela-fase1 -->
+
+  <script src="js/progresso.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/card.js"></script>
+  <script src="js/snake.js?v=7"></script>
+</body>
+</html>

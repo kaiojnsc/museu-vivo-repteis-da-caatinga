@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Testes — Répteis da Caatinga</title>
+  <style>
+    body { font-family: monospace; background: #0D0500; color: #F5E6C8; padding: 20px; }
+    h1 { color: #D4A843; }
+    .suite { margin: 20px 0; border: 1px solid #D4A843; padding: 16px; border-radius: 8px; }
+    .suite h2 { color: #D4A843; margin-bottom: 12px; font-size: 14px; }
+    .test { display: flex; align-items: center; gap: 12px; padding: 6px 0;
+            border-bottom: 1px solid rgba(212,168,67,0.2); font-size: 13px; }
+    .test:last-child { border-bottom: none; }
+    .status { width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0; }
+    .ok  { background: #3A6B20; }
+    .fail{ background: #8B0000; }
+    .pend{ background: #5A4800; }
+    .btn { background: #D4A843; color: #0D0500; border: none; padding: 8px 16px;
+           cursor: pointer; border-radius: 4px; font-family: monospace; margin: 4px; }
+    #log { background: #1A0800; padding: 12px; border-radius: 4px;
+           font-size: 12px; margin-top: 16px; min-height: 60px; white-space: pre-wrap; overflow-y: auto; max-height: 200px; }
+  </style>
+</head>
+<body>
+  <h1>🧪 Testes — Répteis da Caatinga</h1>
+  <button class="btn" onclick="rodarTodos()">▶ Rodar Todos os Testes</button>
+  <button class="btn" onclick="location.reload()">↺ Resetar</button>
+  <div id="log">Clique em "Rodar Todos os Testes" para iniciar...</div>
+  <div id="suites"></div>
+
+<script>
+const TESTES = [
+  {
+    suite: '📁 Arquivos Essenciais',
+    casos: [
+      { nome: 'index.html acessível',    url: '../index.html' },
+      { nome: 'mapa.html acessível',     url: '../mapa.html' },
+      { nome: 'fase1.html acessível',    url: '../fase1.html' },
+      { nome: 'fase2.html acessível',    url: '../fase2.html' },
+      { nome: 'fase3.html acessível',    url: '../fase3.html' },
+      { nome: 'resultado.html acessível',url: '../resultado.html' },
+      { nome: 'final.html acessível',    url: '../final.html' },
+    ]
+  },
+  {
+    suite: '🖼️ Assets',
+    casos: [
+      { nome: 'assets/juquinha.png',  url: '../assets/juquinha.png' },
+      { nome: 'assets/dragao.png',    url: '../assets/dragao.png' },
+      { nome: 'assets/jacara.png',    url: '../assets/jacara.png' },
+      { nome: 'css/style.css',        url: '../css/style.css' },
+      { nome: 'js/progresso.js',      url: '../js/progresso.js' },
+      { nome: 'js/card.js',           url: '../js/card.js' },
+      { nome: 'js/audio.js',          url: '../js/audio.js' },
+    ]
+  },
+  {
+    suite: '💾 localStorage',
+    casos: [
+      { nome: 'localStorage disponível',  fn: () => !!window.localStorage },
+      { nome: 'progresso.js carregado',   fn: () => typeof window.Progresso !== 'undefined',
+        dep: '../js/progresso.js' },
+      { nome: 'isDesbloqueada(1) = true', fn: () => window.Progresso?.isDesbloqueada(1) === true,
+        dep: '../js/progresso.js' },
+      { nome: 'isDesbloqueada(2) = false (inicial)',
+        fn: () => window.Progresso?.isDesbloqueada(2) === false, dep: '../js/progresso.js' },
+    ]
+  },
+  {
+    suite: '📐 Responsividade',
+    casos: [
+      { nome: 'Viewport width >= 800px (desktop)',
+        fn: () => window.innerWidth >= 800 },
+      { nome: 'Viewport landscape ou desktop',
+        fn: () => window.innerWidth >= window.innerHeight },
+      { nome: 'Sem scroll horizontal',
+        fn: () => document.documentElement.scrollWidth <= window.innerWidth + 5 },
+    ]
+  },
+  {
+    suite: '🌐 PWA',
+    casos: [
+      { nome: 'manifest.json acessível', url: '../manifest.json' },
+      { nome: 'sw.js acessível',         url: '../sw.js' },
+      { nome: 'Service Worker suportado',fn: () => 'serviceWorker' in navigator },
+    ]
+  },
+];
+
+async function testarUrl(url) {
+  try {
+    const r = await fetch(url, { method: 'HEAD', cache: 'no-cache' });
+    return r.ok;
+  } catch { return false; }
+}
+
+async function carregarScript(url) {
+  return new Promise(res => {
+    if (document.querySelector(`script[src="${url}"]`)) { res(true); return; }
+    const s = document.createElement('script');
+    s.src = url; s.onload = () => res(true); s.onerror = () => res(false);
+    document.head.appendChild(s);
+  });
+}
+
+async function rodarTodos() {
+  const log = document.getElementById('log');
+  const container = document.getElementById('suites');
+  container.innerHTML = '';
+  log.textContent = 'Iniciando testes...\n';
+  let passou = 0, falhou = 0;
+
+  for (const suite of TESTES) {
+    const div = document.createElement('div');
+    div.className = 'suite';
+    div.innerHTML = `<h2>${suite.suite}</h2>`;
+
+    for (const caso of suite.casos) {
+      let ok;
+      if (caso.url) {
+        ok = await testarUrl(caso.url);
+      } else if (caso.dep) {
+        await carregarScript(caso.dep);
+        try { ok = await caso.fn(); } catch { ok = false; }
+      } else if (caso.fn) {
+        try { const r = caso.fn(); ok = r === null ? null : !!r; } catch { ok = false; }
+      }
+
+      const cls = ok === null ? 'pend' : ok ? 'ok' : 'fail';
+      const sym = ok === null ? '—' : ok ? '✓' : '✗';
+      div.innerHTML += `
+        <div class="test">
+          <div class="status ${cls}"></div>
+          <span>${sym} ${caso.nome}</span>
+        </div>`;
+
+      if (ok === true)       { passou++; log.textContent += `✓ ${caso.nome}\n`; }
+      else if (ok === false) { falhou++; log.textContent += `✗ FALHOU: ${caso.nome}\n`; }
+    }
+    container.appendChild(div);
+  }
+
+  log.textContent += `\n─────────────────────────\n`;
+  log.textContent += `Resultado: ${passou} passou | ${falhou} falharam\n`;
+  if (falhou === 0) log.textContent += '🎉 Todos os testes passaram!\n';
+}
+</script>
+</body>
+</html>

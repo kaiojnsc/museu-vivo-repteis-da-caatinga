@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Preview Responsivo — Répteis da Caatinga</title>
+  <style>
+    body { margin: 0; background: #111; font-family: monospace;
+           color: #F5E6C8; padding: 20px; }
+    h1   { color: #D4A843; font-size: 16px; }
+    .controles { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+    .btn { background: #D4A843; color: #0D0500; border: none;
+           padding: 8px 14px; cursor: pointer; border-radius: 4px;
+           font-family: monospace; font-size: 12px; }
+    .btn.ativo { background: #FFD700; font-weight: bold; }
+    .selPage { background: #1A0800; color: #F5E6C8; border: 1px solid #D4A843;
+               padding: 8px; border-radius: 4px; font-family: monospace; }
+    .wrapper { display: flex; justify-content: center; align-items: flex-start;
+               margin-top: 20px; gap: 24px; flex-wrap: wrap; }
+    .frame-box { text-align: center; }
+    .label { font-size: 11px; color: #D4A843; margin-bottom: 6px; }
+    iframe { border: 2px solid #D4A843; background: #000;
+             transform-origin: top left; display: block; }
+  </style>
+</head>
+<body>
+  <h1>📱 Preview Responsivo</h1>
+
+  <div class="controles">
+    <select class="selPage" id="pagina" onchange="atualizar()">
+      <option value="../index.html">Menu Inicial</option>
+      <option value="../mapa.html">Mapa do Museu</option>
+      <option value="../fase1.html">Fase 1 — Snake</option>
+      <option value="../fase2.html">Fase 2 — Mario</option>
+      <option value="../fase3.html">Fase 3 — Jacaré</option>
+      <option value="../resultado.html?fase=1">Resultado</option>
+      <option value="../final.html">Tela Final</option>
+    </select>
+    <button class="btn" onclick="atualizar()">↺ Recarregar</button>
+  </div>
+
+  <div class="wrapper" id="previews"></div>
+
+<script>
+const TELAS = [
+  { nome: '🖥️ Desktop 1920×1080', w: 1920, h: 1080, escala: 0.25 },
+  { nome: '💻 Laptop 1366×768',   w: 1366, h: 768,  escala: 0.35 },
+  { nome: '📱 Mobile Landscape',  w: 844,  h: 390,  escala: 0.7  },
+  { nome: '📱 Mobile Portrait⚠️', w: 390,  h: 844,  escala: 0.45 },
+  { nome: '📟 Tablet 1024×768',   w: 1024, h: 768,  escala: 0.45 },
+];
+
+function atualizar() {
+  const url = document.getElementById('pagina').value;
+  const container = document.getElementById('previews');
+  container.innerHTML = '';
+
+  TELAS.forEach(t => {
+    const box = document.createElement('div');
+    box.className = 'frame-box';
+    const isPortrait = t.h > t.w;
+    box.innerHTML = `
+      <div class="label">${t.nome}<br>${t.w}×${t.h}
+        ${isPortrait ? '<br><span style="color:#FF6666">⚠️ Deve mostrar aviso de rotação</span>' : ''}
+      </div>
+      <iframe src="${url}"
+        width="${t.w}" height="${t.h}"
+        style="transform:scale(${t.escala});
+               width:${t.w}px;height:${t.h}px;
+               margin-bottom:${-(t.h * (1 - t.escala))}px;
+               margin-right:${-(t.w * (1 - t.escala))}px">
+      </iframe>`;
+    container.appendChild(box);
+  });
+}
+atualizar();
+</script>
+</body>
+</html>
