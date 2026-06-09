@@ -44,6 +44,7 @@ Jogo de navegação aquática livre em 360 graus.
 - **Síntese de Voz:** Acessibilidade integrada via Web Speech API (`speechSynthesis`) que narra os textos informativos para os visitantes.
 - **Certificado de Guardião da Caatinga:** Ao concluir a jornada, o jogador insere seu nome e visualiza um certificado personalizado pronto para impressão física ou download no formato ideal para Stories (9:16).
 - **Atividade de Colorir:** O certificado para impressão física inclui automaticamente uma segunda página contendo uma atividade de colorir oficial (`certificado_colorir.png`), reduzindo desperdícios e estendendo a experiência didática para fora das telas.
+- **Acessibilidade:** O jogo inclui recursos voltados à inclusão: síntese de voz, navegação simplificada, interface responsiva, funcionamento direto no navegador.
 
 ---
 
@@ -70,10 +71,19 @@ Jogo de navegação aquática livre em 360 graus.
 
 *(Placeholders para screenshots da publicação no GitHub)*
 - 🖥️ **Menu Principal:** Tela inicial com botões táteis dourados.
+- <img width="1918" height="908" alt="meun" src="https://github.com/user-attachments/assets/44c5d88b-9a3f-4016-8255-0f554e74812c" />
+
 - 🐍 **Fase 1:** Juquinha movendo-se em grid e coletando itens.
+- <img width="1918" height="911" alt="fase" src="https://github.com/user-attachments/assets/a12dde73-400b-41ff-bb3c-530622b3bc15" />
+
 - 🐉 **Fase 2:** Dragão desviando de escorpiões no bioma da Caatinga.
+- <img width="1918" height="908" alt="fase2" src="https://github.com/user-attachments/assets/3d4c8daa-4831-446a-89cc-309853bfefeb" />
+
 - 🐊 **Fase 3:** Jacaré nadando no açude cercado de peixes e marolas realistas.
+- <img width="1918" height="910" alt="fase3" src="https://github.com/user-attachments/assets/b3fc43a7-17ad-4642-b6e1-72b3dfb4bf6e" />
+
 - 🏆 **Certificado:** Visualização do diploma digital gerado com o nome do Guardião.
+<img width="1918" height="913" alt="Cerficado" src="https://github.com/user-attachments/assets/a587095e-4ea0-4bc1-9a72-bd77a6bc23c4" />
 
 ---
 
@@ -134,7 +144,6 @@ http://localhost:5500
 ├── sw.js                         # Service Worker para carregamento offline
 ├── LICENSE                       # Licença de código aberto do projeto
 ├── .gitignore                    # Arquivo de exclusões do Git
-└── CLEANUP_REPORT.md             # Relatório de auditoria e limpeza do repositório
 ```
 
 ---
@@ -144,6 +153,14 @@ http://localhost:5500
 - **Institucional:** Museu Vivo Répteis da Caatinga (Puxinanã – Paraíba – Brasil)
 - **Desenvolvimento & Programação:** Kaio Pereira
 - **Curadoria e Conteúdo Educativo:** Silvaney Medeiros
+
+---
+
+## 🌵 Considerações Finais
+
+O Museu Vivo – Répteis da Caatinga demonstra como jogos digitais podem ser utilizados como ferramentas de educação ambiental, aproximando conhecimento científico, tecnologia e cultura regional em uma experiência acessível e significativa.
+
+Se este projeto contribuiu de alguma forma com seus estudos ou pesquisas, fique à vontade para utilizá-lo como referência, sempre respeitando os créditos e a licença do projeto.
 
 ---
 
